@@ -1,196 +1,991 @@
-html = r'''<!doctype html>
+
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Attendance Hub | Employee Monitoring</title>
+
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
   <style>
-    :root{--navy:#14213d;--blue:#3157d5;--ink:#202a3b;--muted:#778196;--line:#e8ecf3;--canvas:#f5f7fb}
-    *{box-sizing:border-box}body{background:var(--canvas);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-    .sidebar{position:fixed;inset:0 auto 0 0;width:248px;background:var(--navy);color:#fff;padding:26px 18px;z-index:1030;display:flex;flex-direction:column}
-    .brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:17px;letter-spacing:.1px;padding:0 10px 32px}
-    .brand-mark{width:38px;height:38px;border-radius:12px;background:#4169ed;display:grid;place-items:center;font-size:19px}
-    .nav-caption{color:#8995ad;font-size:10px;font-weight:800;letter-spacing:1.3px;padding:0 12px;margin:8px 0 10px}
-    .side-link{display:flex;align-items:center;gap:12px;color:#c4cde0;text-decoration:none;padding:11px 13px;border-radius:10px;font-size:13px;margin-bottom:5px}
-    .side-link.active,.side-link:hover{background:#26385f;color:#fff}.side-link i{font-size:17px;width:20px}
-    .side-bottom{margin-top:auto;border-top:1px solid #344361;padding:18px 10px 0;color:#aab5ca;font-size:11px;line-height:1.6}
-    .main{margin-left:248px;min-height:100vh;padding:28px 34px 42px;max-width:1600px}
-    .topline{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:27px}
-    .page-title{font-size:25px;font-weight:760;letter-spacing:-.7px;margin:0}.sub-title{font-size:13px;color:var(--muted);margin-top:5px}
-    .today-chip{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-size:12px;color:#58647a;white-space:nowrap}
-    .panel,.stat-card{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 18px rgba(26,42,75,.035)}
-    .stat-card{padding:19px 20px;height:100%;position:relative;overflow:hidden}
-    .stat-label{font-size:11px;color:var(--muted);font-weight:750;letter-spacing:.6px;text-transform:uppercase}
-    .stat-value{font-size:29px;font-weight:780;letter-spacing:-1px;margin-top:8px;line-height:1.1}
-    .stat-icon{position:absolute;right:18px;top:18px;width:39px;height:39px;border-radius:12px;display:grid;place-items:center;font-size:18px}
-    .icon-blue{background:#edf1ff;color:#365bd4}.icon-green{background:#e8f8ef;color:#16834b}.icon-red{background:#fff0ef;color:#c3443f}.icon-purple{background:#f2edff;color:#7954c8}
-    .panel{padding:22px;margin-bottom:19px}.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
-    .panel-title{font-size:15px;font-weight:750;margin:0}.panel-sub{font-size:12px;color:var(--muted);margin-top:4px}
-    .scan-box{background:linear-gradient(135deg,#f7f9ff,#f0f4ff);border:1px solid #e2e9ff;border-radius:13px;padding:19px}
-    .form-label{font-size:11px;font-weight:750;color:#566176;letter-spacing:.5px;text-transform:uppercase}
-    .form-control,.form-select{border-color:#dfe4ed;border-radius:9px;padding:12px 13px;font-size:14px}
-    .form-control:focus,.form-select:focus{border-color:#7891ef;box-shadow:0 0 0 .2rem rgba(49,87,213,.1)}
-    .btn{border-radius:9px;font-size:13px;font-weight:700;padding:10px 15px}
-    .btn-primary{background:var(--blue);border-color:var(--blue)}.btn-primary:hover{background:#2548bd;border-color:#2548bd}
-    .btn-time{height:46px;min-width:132px}.btn-time-in{background:#16834b;color:#fff}.btn-time-in:hover{background:#116b3c;color:#fff}
-    .btn-time-out{background:#c3443f;color:#fff}.btn-time-out:hover{background:#a93632;color:#fff}
-    .hint{font-size:11px;color:#7a8497;margin-top:10px}
-    .table{font-size:12px;margin:0}.table thead th{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:#818b9d;font-weight:800;background:#fafbfe;border-bottom:1px solid var(--line);padding:13px 12px;white-space:nowrap}
-    .table tbody td{padding:14px 12px;border-color:#eff1f5;vertical-align:middle}.table tbody tr:last-child td{border-bottom:0}
-    .id-cell{font-weight:750;color:#26385f}.status-pill{font-size:10px;font-weight:800;padding:6px 9px;border-radius:30px;display:inline-block;letter-spacing:.3px}
-    .status-in{background:#e8f8ef;color:#147743}.status-out{background:#fff0ef;color:#b23d38}
-    .empty-state{padding:42px 12px;text-align:center;color:#8791a3}.empty-state i{font-size:27px;display:block;margin-bottom:8px;color:#b4bdcb}
-    .filter-input{max-width:220px}.toast-message{font-size:12px;min-height:18px;margin-top:10px}
-    .mobile-brand{display:none}
-    @media(max-width:991.98px){.sidebar{width:220px}.main{margin-left:220px;padding:24px 20px}}
-    @media(max-width:767.98px){
-      .sidebar{display:none}.main{margin:0;padding:19px 14px 30px}.mobile-brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:14px;margin-bottom:20px}
-      .topline{align-items:flex-start;flex-direction:column;margin-bottom:19px}.page-title{font-size:22px}.today-chip{white-space:normal}
-      .panel{padding:16px}.scan-box{padding:14px}.btn-time{width:100%;min-width:0}
-      .filter-input{max-width:none}.table-responsive{margin:0 -4px}
+    :root {
+      --navy: #14213d;
+      --blue: #3157d5;
+      --ink: #202a3b;
+      --muted: #778196;
+      --line: #e8ecf3;
+      --canvas: #f5f7fb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 248px;
+      background: var(--navy);
+      color: white;
+      padding: 26px 18px;
+      z-index: 1030;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 750;
+      font-size: 17px;
+      padding: 0 10px 32px;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: white;
+      padding: 3px;
+    }
+
+    .mobile-logo {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: white;
+      padding: 2px;
+    }
+
+    .nav-caption {
+      color: #8995ad;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      padding: 0 12px;
+      margin: 8px 0 10px;
+    }
+
+    .side-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #c4cde0;
+      text-decoration: none;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .side-link.active,
+    .side-link:hover {
+      background: #26385f;
+      color: white;
+    }
+
+    .side-link i {
+      font-size: 17px;
+      width: 20px;
+    }
+
+    .side-bottom {
+      margin-top: auto;
+      border-top: 1px solid #344361;
+      padding: 18px 10px 0;
+      color: #aab5ca;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .main {
+      margin-left: 248px;
+      min-height: 100vh;
+      padding: 28px 34px 42px;
+      max-width: 1600px;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 27px;
+    }
+
+    .page-title {
+      font-size: 25px;
+      font-weight: 760;
+      margin: 0;
+    }
+
+    .sub-title {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .today-chip {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 12px;
+      color: #58647a;
+    }
+
+    .panel,
+    .stat-card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      box-shadow: 0 4px 18px rgba(26,42,75,.035);
+    }
+
+    .stat-card {
+      padding: 19px 20px;
+      height: 100%;
+      position: relative;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 750;
+      letter-spacing: .6px;
+      text-transform: uppercase;
+    }
+
+    .stat-value {
+      font-size: 29px;
+      font-weight: 780;
+      margin-top: 8px;
+    }
+
+    .stat-icon {
+      position: absolute;
+      right: 18px;
+      top: 18px;
+      width: 39px;
+      height: 39px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+
+    .icon-blue { background: #edf1ff; color: #365bd4; }
+    .icon-green { background: #e8f8ef; color: #16834b; }
+    .icon-purple { background: #f2edff; color: #7954c8; }
+
+    .panel {
+      padding: 22px;
+      margin-bottom: 19px;
+    }
+
+    .panel-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 17px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 750;
+      margin: 0;
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .scan-box {
+      background: linear-gradient(135deg, #f7f9ff, #f0f4ff);
+      border: 1px solid #e2e9ff;
+      border-radius: 13px;
+      padding: 19px;
+    }
+
+    .form-label {
+      font-size: 11px;
+      font-weight: 750;
+      color: #566176;
+      text-transform: uppercase;
+    }
+
+    .form-control {
+      border-color: #dfe4ed;
+      border-radius: 9px;
+      padding: 12px 13px;
+      font-size: 14px;
+    }
+
+    .btn {
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 15px;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .btn-present {
+      height: 46px;
+      min-width: 170px;
+      background: #16834b;
+      color: white;
+    }
+
+    .btn-present:hover {
+      background: #116b3c;
+      color: white;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: #7a8497;
+      margin-top: 10px;
+    }
+
+    .table {
+      font-size: 12px;
+      margin: 0;
+    }
+
+    .table thead th {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .7px;
+      color: #818b9d;
+      background: #fafbfe;
+      padding: 13px 12px;
+      white-space: nowrap;
+    }
+
+    .table tbody td {
+      padding: 14px 12px;
+      vertical-align: middle;
+    }
+
+    .id-cell {
+      font-weight: 750;
+      color: #26385f;
+    }
+
+    .status-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 6px 9px;
+      border-radius: 30px;
+      display: inline-block;
+    }
+
+    .status-in {
+      background: #e8f8ef;
+      color: #147743;
+    }
+
+    .empty-state {
+      padding: 42px 12px;
+      text-align: center;
+      color: #8791a3;
+    }
+
+    .empty-state i {
+      font-size: 27px;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .toast-message {
+      font-size: 12px;
+      min-height: 18px;
+      margin-top: 10px;
+    }
+
+    .mobile-brand { display: none; }
+
+    @media(max-width: 991.98px) {
+      .sidebar { width: 220px; }
+      .main { margin-left: 220px; padding: 24px 20px; }
+    }
+
+    @media(max-width: 767.98px) {
+      .sidebar { display: none; }
+
+      .main {
+        margin: 0;
+        padding: 19px 14px 30px;
+      }
+
+      .mobile-brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 800;
+        font-size: 14px;
+        margin-bottom: 20px;
+      }
+
+      .topline {
+        align-items: flex-start;
+        flex-direction: column;
+        margin-bottom: 19px;
+      }
+
+      .page-title { font-size: 22px; }
+      .panel { padding: 16px; }
+      .scan-box { padding: 14px; }
+
+      .btn-present {
+        width: 100%;
+        min-width: 0;
+      }
     }
   </style>
 </head>
+
 <body>
+
+<!-- SIDEBAR -->
 <aside class="sidebar">
-  <div class="brand"><div class="brand-mark"><i class="bi bi-fingerprint"></i></div><span>ATTENDANCE HUB</span></div>
+
+  <div class="brand">
+    <img class="brand-logo" src="ct_logo.jpg" alt="Citi Hardware logo">
+    <span>CITI HARDWARE<br>PANABO</span>
+  </div>
+
   <div class="nav-caption">WORKSPACE</div>
-  <a class="side-link active" href="#overview"><i class="bi bi-grid-1x2"></i> Dashboard</a>
-  <a class="side-link" href="#attendance"><i class="bi bi-clock-history"></i> Attendance Records</a>
-  <a class="side-link" href="#export"><i class="bi bi-file-earmark-spreadsheet"></i> Export Data</a>
-  <div class="side-bottom"><div class="d-flex align-items-center gap-2 mb-2"><i class="bi bi-shield-check"></i><strong>Offline-ready</strong></div>Records are saved in this browser using Local Storage. Export backups regularly.</div>
+
+  <a class="side-link active" href="#overview">
+    <i class="bi bi-grid-1x2"></i> Dashboard
+  </a>
+
+  <a class="side-link" href="#attendance">
+    <i class="bi bi-clock-history"></i> Attendance Records
+  </a>
+
+  <a class="side-link" href="#export">
+    <i class="bi bi-file-earmark-spreadsheet"></i> Export Data
+  </a>
+
+  <div class="side-bottom">
+    <div class="d-flex align-items-center gap-2 mb-2">
+      <i class="bi bi-shield-check"></i>
+      <strong>Offline-ready</strong>
+    </div>
+    Records are saved in this browser using Local Storage.
+    Export backups regularly.
+  </div>
+
 </aside>
 
+<!-- MAIN CONTENT -->
 <main class="main">
-  <div class="mobile-brand"><div class="brand-mark text-white" style="width:32px;height:32px;border-radius:9px;background:#3157d5;display:grid;place-items:center"><i class="bi bi-fingerprint"></i></div> ATTENDANCE HUB</div>
+
+  <div class="mobile-brand">
+    <img class="mobile-logo" src="ct_logo.jpg" alt="Citi Hardware logo">
+    CITI HARDWARE PANABO
+  </div>
+
   <header class="topline" id="overview">
-    <div><h1 class="page-title">Employee Attendance</h1><div class="sub-title">Monitor employee time-in and time-out records.</div></div>
-    <div class="today-chip"><i class="bi bi-calendar3 me-2"></i><span id="today"></span></div>
+    <div>
+      <h1 class="page-title">Employee Attendance</h1>
+      <div class="sub-title">
+        Record and monitor daily employee attendance.
+      </div>
+    </div>
+
+    <div class="today-chip">
+      <i class="bi bi-calendar3 me-2"></i>
+      <span id="today"></span>
+    </div>
   </header>
 
+  <!-- STATISTICS -->
   <section class="row g-3 mb-3">
-    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-label">Total Records</div><div class="stat-value" id="totalRecords">0</div><div class="stat-icon icon-blue"><i class="bi bi-journal-check"></i></div></div></div>
-    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-label">Time In</div><div class="stat-value" id="totalIn">0</div><div class="stat-icon icon-green"><i class="bi bi-box-arrow-in-right"></i></div></div></div>
-    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-label">Time Out</div><div class="stat-value" id="totalOut">0</div><div class="stat-icon icon-red"><i class="bi bi-box-arrow-right"></i></div></div></div>
-    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-label">Today's Records</div><div class="stat-value" id="todayCount">0</div><div class="stat-icon icon-purple"><i class="bi bi-calendar-day"></i></div></div></div>
-  </section>
 
-  <section class="panel" id="attendance">
-    <div class="panel-heading"><div><h2 class="panel-title">Record Attendance</h2><div class="panel-sub">Enter an employee ID to record their attendance.</div></div><span class="badge rounded-pill text-bg-light border text-secondary px-3 py-2"><i class="bi bi-circle-fill text-success me-1" style="font-size:7px"></i> Ready</span></div>
-    <div class="scan-box">
-      <label for="employeeId" class="form-label">Employee ID Number</label>
-      <div class="row g-2 align-items-end">
-        <div class="col-12 col-lg">
-          <input id="employeeId" class="form-control form-control-lg" type="text" placeholder="e.g. 10025" autocomplete="off">
+    <div class="col-6 col-xl-4">
+      <div class="stat-card">
+        <div class="stat-label">Attendance Today</div>
+        <div class="stat-value" id="todayCount">0</div>
+        <div class="stat-icon icon-green">
+          <i class="bi bi-calendar-check"></i>
         </div>
-        <div class="col-6 col-lg-auto"><button class="btn btn-time btn-time-in" onclick="recordAttendance('IN')"><i class="bi bi-box-arrow-in-right me-2"></i>TIME IN</button></div>
-        <div class="col-6 col-lg-auto"><button class="btn btn-time btn-time-out" onclick="recordAttendance('OUT')"><i class="bi bi-box-arrow-right me-2"></i>TIME OUT</button></div>
       </div>
-      <div class="hint"><i class="bi bi-info-circle me-1"></i>Date and time are captured automatically from this device.</div>
-      <div id="message" class="toast-message" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="col-6 col-xl-4">
+      <div class="stat-card">
+        <div class="stat-label">Unique Employees Today</div>
+        <div class="stat-value" id="uniqueToday">0</div>
+        <div class="stat-icon icon-blue">
+          <i class="bi bi-people"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+      <div class="stat-card">
+        <div class="stat-label">Total Attendance Records</div>
+        <div class="stat-value" id="totalRecords">0</div>
+        <div class="stat-icon icon-purple">
+          <i class="bi bi-journal-check"></i>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- RECORD ATTENDANCE -->
+  <section class="panel" id="attendance">
+
+    <div class="panel-heading">
+      <div>
+        <h2 class="panel-title">Record Attendance</h2>
+        <div class="panel-sub">
+          Enter the employee ID and mark the person present for today.
+        </div>
+      </div>
+
+      <span class="badge rounded-pill text-bg-light border text-secondary px-3 py-2">
+        <i class="bi bi-circle-fill text-success me-1" style="font-size:7px"></i>
+        Ready
+      </span>
+    </div>
+
+    <div class="scan-box">
+
+      <label for="employeeId" class="form-label">
+        Employee ID Number
+      </label>
+
+      <div class="row g-2 align-items-end">
+
+        <div class="col-12 col-lg">
+          <input
+            id="employeeId"
+            class="form-control form-control-lg"
+            type="text"
+            placeholder="e.g. 10025"
+            autocomplete="off">
+        </div>
+
+        <div class="col-12 col-lg-auto">
+          <button class="btn btn-present" onclick="recordAttendance()">
+            <i class="bi bi-check-circle me-2"></i>
+            MARK PRESENT
+          </button>
+        </div>
+
+      </div>
+
+      <div class="hint">
+        <i class="bi bi-info-circle me-1"></i>
+        Attendance date and recorded time are saved automatically.
+        Each employee can be marked present once per day.
+      </div>
+
+      <div id="message" class="toast-message" role="status"></div>
+
     </div>
   </section>
 
+  <!-- ATTENDANCE HISTORY -->
   <section class="panel">
+
     <div class="panel-heading flex-wrap">
-      <div><h2 class="panel-title">Attendance History</h2><div class="panel-sub">Search, filter, review, and manage recorded attendance.</div></div>
-      <button class="btn btn-primary" id="export" onclick="exportCSV()"><i class="bi bi-file-earmark-excel me-2"></i>Export to Excel</button>
+
+      <div>
+        <h2 class="panel-title">Attendance History</h2>
+        <div class="panel-sub">
+          Search, filter, review, and manage recorded attendance.
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="export" onclick="exportCSV()">
+        <i class="bi bi-file-earmark-excel me-2"></i>
+        Export to Excel
+      </button>
+
     </div>
+
+    <!-- SEARCH AND FILTER -->
     <div class="row g-2 mb-3">
-      <div class="col-12 col-md-5"><div class="input-group"><span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-secondary"></i></span><input id="searchId" class="form-control border-start-0" type="search" placeholder="Search employee ID..." oninput="render()"></div></div>
-      <div class="col-7 col-md-3"><input id="filterDate" class="form-control" type="date" onchange="render()" aria-label="Filter by date"></div>
-      <div class="col-5 col-md-auto"><button class="btn btn-light border w-100" onclick="clearFilters()"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button></div>
+
+      <div class="col-12 col-md-5">
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0">
+            <i class="bi bi-search text-secondary"></i>
+          </span>
+
+          <input
+            id="searchId"
+            class="form-control border-start-0"
+            type="search"
+            placeholder="Search employee ID..."
+            oninput="render()">
+        </div>
+      </div>
+
+      <div class="col-7 col-md-3">
+        <input
+          id="filterDate"
+          class="form-control"
+          type="date"
+          onchange="render()"
+          aria-label="Filter by date">
+      </div>
+
+      <div class="col-5 col-md-auto">
+        <button class="btn btn-light border w-100" onclick="clearFilters()">
+          <i class="bi bi-arrow-counterclockwise me-1"></i>
+          Reset
+        </button>
+      </div>
+
     </div>
+
+    <!-- TABLE -->
     <div class="table-responsive">
+
       <table class="table align-middle">
-        <thead><tr><th>#</th><th>EMPLOYEE ID</th><th>DATE</th><th>TIME</th><th>STATUS</th><th class="text-end">ACTION</th></tr></thead>
+
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>EMPLOYEE ID</th>
+            <th>DATE</th>
+            <th>TIME RECORDED</th>
+            <th>ATTENDANCE</th>
+            <th class="text-end">ACTION</th>
+          </tr>
+        </thead>
+
         <tbody id="recordsBody"></tbody>
+
       </table>
-      <div id="empty" class="empty-state"><i class="bi bi-clipboard2-x"></i><strong class="d-block text-secondary mb-1">No attendance records yet</strong><span class="small">Records will appear here after you record attendance.</span></div>
+
+      <div id="empty" class="empty-state">
+        <i class="bi bi-clipboard2-x"></i>
+        <strong class="d-block text-secondary mb-1">
+          No attendance records yet
+        </strong>
+        <span class="small">
+          Records will appear here after you record attendance.
+        </span>
+      </div>
+
     </div>
+
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top">
-      <span class="small text-secondary" id="recordCount">Showing 0 records</span>
-      <button class="btn btn-sm btn-outline-danger" onclick="clearAll()"><i class="bi bi-trash3 me-1"></i>Clear all records</button>
+
+      <span class="small text-secondary" id="recordCount">
+        Showing 0 records
+      </span>
+
+      <button class="btn btn-sm btn-outline-danger" onclick="clearAll()">
+        <i class="bi bi-trash3 me-1"></i>
+        Clear all records
+      </button>
+
     </div>
+
   </section>
-  <p class="text-center small text-secondary mt-4 mb-0"><i class="bi bi-lock me-1"></i>Private to this browser • No database • Export a backup regularly</p>
+
+  <p class="text-center small text-secondary mt-4 mb-0">
+    <i class="bi bi-lock me-1"></i>
+    Private to this browser • No database • Export a backup regularly
+  </p>
+
 </main>
 
+<!-- JAVASCRIPT -->
 <script>
+
 const STORAGE_KEY = "employeeAttendanceRecords_v1";
+
 let records = loadRecords();
 
-function loadRecords(){
-  try { const saved=localStorage.getItem(STORAGE_KEY); const parsed=saved?JSON.parse(saved):[]; return Array.isArray(parsed)?parsed:[]; }
-  catch(e){ return []; }
+function loadRecords() {
+  try {
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const parsed = saved ? JSON.parse(saved) : [];
+
+    if (!Array.isArray(parsed)) return [];
+
+    // Keep only one attendance record per employee per date.
+    const unique = new Map();
+
+    parsed.forEach(r => {
+
+      if (!r || !r.id || !r.date) return;
+
+      const key = `${String(r.id).toLowerCase()}|${r.date}`;
+
+      const stamp =
+        Number(r.timestamp) ||
+        new Date(`${r.date} ${r.time || "00:00:00"}`).getTime() ||
+        0;
+
+      if (!unique.has(key) || stamp < unique.get(key).timestamp) {
+
+        unique.set(key, {
+          id: String(r.id),
+          date: r.date,
+          time: r.time || "",
+          status: "PRESENT",
+          timestamp: stamp
+        });
+
+      }
+
+    });
+
+    return Array.from(unique.values())
+      .sort((a, b) => b.timestamp - a.timestamp);
+
+  } catch(e) {
+    return [];
+  }
 }
-function saveRecords(){
-  try { localStorage.setItem(STORAGE_KEY,JSON.stringify(records)); return true; }
-  catch(e){ showMessage("Could not save. Browser storage may be full or unavailable.",false); return false; }
+
+function saveRecords() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    return true;
+  } catch(e) {
+    showMessage(
+      "Could not save. Browser storage may be full or unavailable.",
+      false
+    );
+    return false;
+  }
 }
-function pad(n){return String(n).padStart(2,"0")}
-function dateKey(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
-function formatDate(key){const [y,m,d]=key.split("-");return `${m}/${d}/${y}`}
-function formatTime(d){return d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"})}
-function updateToday(){document.getElementById("today").textContent=new Date().toLocaleString([], {weekday:"long",year:"numeric",month:"long",day:"numeric"});}
-function showMessage(text,good=true){const el=document.getElementById("message");el.textContent=text;el.className="toast-message "+(good?"text-success":"text-danger");}
-function recordAttendance(status){
-  const input=document.getElementById("employeeId"),id=input.value.trim();
-  if(!id){showMessage("Please enter an employee ID number.",false);input.focus();return;}
-  const now=new Date(),today=dateKey(now);
-  const latest=records.filter(r=>String(r.id).toLowerCase()===id.toLowerCase()&&r.date===today).sort((a,b)=>b.timestamp-a.timestamp)[0];
-  if(latest&&latest.status===status){showMessage(`Latest record for ${id} today is already ${status}. Record ${status==="IN"?"TIME OUT":"TIME IN"} next.`,false);input.focus();return;}
-  records.push({id,date:today,time:formatTime(now),status,timestamp:now.getTime()});
-  if(!saveRecords())return;
-  render();showMessage(`${status==="IN"?"Time In":"Time Out"} successfully recorded for ID ${id}.`);
-  input.value="";input.focus();
+
+function pad(n) {
+  return String(n).padStart(2, "0");
 }
-function render(){
-  const query=document.getElementById("searchId").value.trim().toLowerCase(),date=document.getElementById("filterDate").value,today=dateKey(new Date());
-  const visible=records.map((r,i)=>({...r,index:i})).filter(r=>(!query||String(r.id).toLowerCase().includes(query))&&(!date||r.date===date)).sort((a,b)=>b.timestamp-a.timestamp);
-  document.getElementById("totalRecords").textContent=records.length;
-  document.getElementById("totalIn").textContent=records.filter(r=>r.status==="IN").length;
-  document.getElementById("totalOut").textContent=records.filter(r=>r.status==="OUT").length;
-  document.getElementById("todayCount").textContent=records.filter(r=>r.date===today).length;
-  const body=document.getElementById("recordsBody");body.replaceChildren();
-  visible.forEach((r,n)=>{
-    const tr=document.createElement("tr");
-    [n+1,r.id,formatDate(r.date),r.time].forEach((value,i)=>{const td=document.createElement("td");td.textContent=value;if(i===1)td.className="id-cell";tr.appendChild(td);});
-    const status=document.createElement("td"),pill=document.createElement("span");pill.className="status-pill "+(r.status==="IN"?"status-in":"status-out");pill.textContent=r.status==="IN"?"TIME IN":"TIME OUT";status.appendChild(pill);tr.appendChild(status);
-    const action=document.createElement("td");action.className="text-end";const del=document.createElement("button");del.className="btn btn-sm btn-light text-danger border";del.innerHTML='<i class="bi bi-trash3"></i><span class="visually-hidden">Delete record</span>';del.title="Delete record";del.onclick=()=>deleteRecord(r.index);action.appendChild(del);tr.appendChild(action);body.appendChild(tr);
+
+function dateKey(d) {
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+
+function formatDate(key) {
+  const [y, m, d] = key.split("-");
+  return `${m}/${d}/${y}`;
+}
+
+function formatTime(d) {
+  return d.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit"
   });
-  document.getElementById("empty").style.display=visible.length?"none":"block";
-  document.getElementById("recordCount").textContent=`Showing ${visible.length} of ${records.length} records`;
 }
-function deleteRecord(index){
-  if(!confirm("Delete this attendance record?"))return;
-  const old=records;records=records.filter((_,i)=>i!==index);if(!saveRecords()){records=old;return;}render();showMessage("Attendance record deleted.");
+
+function updateToday() {
+  document.getElementById("today").textContent =
+    new Date().toLocaleString([], {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    });
 }
-function clearFilters(){document.getElementById("searchId").value="";document.getElementById("filterDate").value="";render();}
-function exportCSV(){
-  const query=document.getElementById("searchId").value.trim().toLowerCase(),date=document.getElementById("filterDate").value;
-  const data=records.filter(r=>(!query||String(r.id).toLowerCase().includes(query))&&(!date||r.date===date)).sort((a,b)=>a.timestamp-b.timestamp);
-  if(!data.length){showMessage("No records available to export.",false);return;}
-  const rows=[["ID_Number","Date","Time","Status"],...data.map(r=>[r.id,r.date,r.time,r.status])];
-  const csv="\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
-  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download=`Attendance_${date||dateKey(new Date())}.csv`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-  showMessage("Excel-compatible CSV exported successfully.");
+
+function showMessage(text, good = true) {
+  const el = document.getElementById("message");
+
+  el.textContent = text;
+
+  el.className =
+    "toast-message " + (good ? "text-success" : "text-danger");
 }
-function clearAll(){
-  if(!records.length){showMessage("There are no records to clear.",false);return;}
-  if(!confirm("Permanently delete ALL attendance records saved in this browser? Export a backup first."))return;
-  const old=records;records=[];if(!saveRecords()){records=old;return;}render();showMessage("All attendance records have been cleared.");
+
+// MARK EMPLOYEE PRESENT
+function recordAttendance() {
+
+  const input = document.getElementById("employeeId");
+  const id = input.value.trim();
+
+  if (!id) {
+    showMessage("Please enter an employee ID number.", false);
+    input.focus();
+    return;
+  }
+
+  const now = new Date();
+  const today = dateKey(now);
+
+  // Prevent duplicate attendance.
+  const alreadyMarked = records.some(r =>
+    String(r.id).toLowerCase() === id.toLowerCase() &&
+    r.date === today
+  );
+
+  if (alreadyMarked) {
+    showMessage(
+      `Employee ID ${id} is already marked PRESENT today.`,
+      false
+    );
+    input.select();
+    return;
+  }
+
+  records.push({
+    id: id,
+    date: today,
+    time: formatTime(now),
+    status: "PRESENT",
+    timestamp: now.getTime()
+  });
+
+  if (!saveRecords()) return;
+
+  render();
+
+  showMessage(
+    `Attendance successfully recorded for employee ID ${id}.`
+  );
+
+  input.value = "";
+  input.focus();
 }
-document.getElementById("employeeId").addEventListener("keydown",e=>{if(e.key==="Enter")recordAttendance("IN");});
-updateToday();render();
+
+// DISPLAY ATTENDANCE RECORDS
+function render() {
+
+  const query = document
+    .getElementById("searchId")
+    .value.trim().toLowerCase();
+
+  const date = document.getElementById("filterDate").value;
+  const today = dateKey(new Date());
+
+  const visible = records
+    .map((r, i) => ({...r, index: i}))
+    .filter(r =>
+      (!query || String(r.id).toLowerCase().includes(query)) &&
+      (!date || r.date === date)
+    )
+    .sort((a, b) => b.timestamp - a.timestamp);
+
+  const todayRecords = records.filter(r => r.date === today);
+
+  document.getElementById("totalRecords").textContent =
+    records.length;
+
+  document.getElementById("todayCount").textContent =
+    todayRecords.length;
+
+  document.getElementById("uniqueToday").textContent =
+    new Set(todayRecords.map(r =>
+      String(r.id).toLowerCase()
+    )).size;
+
+  const body = document.getElementById("recordsBody");
+
+  body.replaceChildren();
+
+  visible.forEach((r, n) => {
+
+    const tr = document.createElement("tr");
+
+    [n + 1, r.id, formatDate(r.date), r.time].forEach((value, i) => {
+
+      const td = document.createElement("td");
+
+      td.textContent = value;
+
+      if (i === 1) td.className = "id-cell";
+
+      tr.appendChild(td);
+
+    });
+
+    const status = document.createElement("td");
+    const pill = document.createElement("span");
+
+    pill.className = "status-pill status-in";
+    pill.textContent = "PRESENT";
+
+    status.appendChild(pill);
+    tr.appendChild(status);
+
+    const action = document.createElement("td");
+    action.className = "text-end";
+
+    const del = document.createElement("button");
+
+    del.className = "btn btn-sm btn-light text-danger border";
+    del.innerHTML =
+      '<i class="bi bi-trash3"></i><span class="visually-hidden">Delete record</span>';
+
+    del.title = "Delete record";
+    del.onclick = () => deleteRecord(r.index);
+
+    action.appendChild(del);
+    tr.appendChild(action);
+
+    body.appendChild(tr);
+
+  });
+
+  document.getElementById("empty").style.display =
+    visible.length ? "none" : "block";
+
+  document.getElementById("recordCount").textContent =
+    `Showing ${visible.length} of ${records.length} records`;
+
+}
+
+// DELETE ONE RECORD
+function deleteRecord(index) {
+
+  if (!confirm("Delete this attendance record?")) return;
+
+  const old = records;
+
+  records = records.filter((_, i) => i !== index);
+
+  if (!saveRecords()) {
+    records = old;
+    return;
+  }
+
+  render();
+  showMessage("Attendance record deleted.");
+
+}
+
+// RESET SEARCH AND FILTER
+function clearFilters() {
+
+  document.getElementById("searchId").value = "";
+  document.getElementById("filterDate").value = "";
+
+  render();
+
+}
+
+// EXPORT TO CSV / EXCEL
+function exportCSV() {
+
+  const query = document
+    .getElementById("searchId")
+    .value.trim().toLowerCase();
+
+  const date = document.getElementById("filterDate").value;
+
+  const data = records
+    .filter(r =>
+      (!query || String(r.id).toLowerCase().includes(query)) &&
+      (!date || r.date === date)
+    )
+    .sort((a, b) => a.timestamp - b.timestamp);
+
+  if (!data.length) {
+    showMessage("No records available to export.", false);
+    return;
+  }
+
+  const rows = [
+    ["ID_Number", "Date", "Time_Recorded", "Attendance"],
+    ...data.map(r => [
+      r.id,
+      r.date,
+      r.time,
+      "PRESENT"
+    ])
+  ];
+
+  const csv = "\uFEFF" + rows
+    .map(row =>
+      row.map(v =>
+        '"' + String(v).replace(/"/g, '""') + '"'
+      ).join(",")
+    )
+    .join("\r\n");
+
+  const blob = new Blob([csv], {
+    type: "text/csv;charset=utf-8;"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = `Attendance_${date || dateKey(new Date())}.csv`;
+
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  URL.revokeObjectURL(url);
+
+  showMessage(
+    "Attendance report exported successfully. You can open the CSV in Excel."
+  );
+
+}
+
+// CLEAR ALL RECORDS
+function clearAll() {
+
+  if (!records.length) {
+    showMessage("There are no records to clear.", false);
+    return;
+  }
+
+  if (!confirm(
+    "Permanently delete ALL attendance records saved in this browser? Export a backup first."
+  )) return;
+
+  const old = records;
+
+  records = [];
+
+  if (!saveRecords()) {
+    records = old;
+    return;
+  }
+
+  render();
+  showMessage("All attendance records have been cleared.");
+
+}
+
+// PRESS ENTER TO MARK PRESENT
+document.getElementById("employeeId")
+  .addEventListener("keydown", e => {
+    if (e.key === "Enter") recordAttendance();
+  });
+
+// INITIALIZE
+updateToday();
+render();
+
 </script>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
-</html>'''
-path = "/mnt/data/attendance_hub_bootstrap.html"
-with open(path, "w", encoding="utf-8") as f:
-    f.write(html)
-print(path)
+</html>
